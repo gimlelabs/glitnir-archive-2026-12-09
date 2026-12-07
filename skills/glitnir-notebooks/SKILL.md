@@ -96,15 +96,14 @@ it. Report parser limitations separately from Lean errors.
 
 ## Explain selected proof steps (optional)
 
-For a Lean 4.36.0 Lake project using Glitnir 0.2.3, add the public
-`glitnir_extension` package at the pinned 0.2.3 revision and `import Glitnir`
-in files that use its tactic. Add this to `lakefile.toml`:
+For a Lean 4.36.0 Lake project, add the public `glitnir_extension` package
+at the pinned revision and `import Glitnir` in files that use its tactic. Add this to `lakefile.toml`:
 
 ```toml
 [[require]]
 name = "glitnir_extension"
 git = "https://github.com/gimlelabs/glitnir.git"
-rev = "v0.2.3"
+rev = "4c7c0e0b53f0dd77e5ff2d92dfcd36169ba5e45b"
 subDir = "lean-extension"
 ```
 
@@ -131,7 +130,7 @@ Glitnir check still decides the claim's status. Use **Show proof steps** only
 when the reader needs the local context; it can take minutes on a large project.
 The resulting `<Notebook>.glitnir-observations.json` can contain source snippets
 and local paths: inspect it before sharing it. Never hand-edit the sidecar.
-See [the Lean extension guide](https://github.com/gimlelabs/glitnir/blob/v0.2.3/lean-extension/README.md) for recording and
+See [the Lean extension guide](https://github.com/gimlelabs/glitnir/blob/4c7c0e0b53f0dd77e5ff2d92dfcd36169ba5e45b/lean-extension/README.md) for recording and
 freshness behavior. After editing, build the Lake project and use **Check saved
 file** to refresh saved claim results. The headless `glitnir.notebook check`
 command reports a result but does not save a check record.

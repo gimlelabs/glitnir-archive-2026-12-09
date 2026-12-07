@@ -1,5 +1,16 @@
 # Glitnir repository restart
 
+## December 7, 2026 cutover
+
+The current public repository's root contains the locally tested source tree
+from Glitnir commit `ac5e7d7`. The next commit updates the bundled Counter
+walkthrough so its provenance resolves from the new root. The prior public
+repository retains its own history, pull requests and releases at
+[gimlelabs/glitnir-archive-2026-12-07](https://github.com/gimlelabs/glitnir-archive-2026-12-07).
+
+The sections below record the earlier standalone extraction and first public
+repository.
+
 ## Source provenance
 
 The public repository starts with one root commit containing the reviewed
