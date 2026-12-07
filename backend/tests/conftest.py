@@ -1966,20 +1966,17 @@ def reader_startup_oracle(tmp_path, project_toolchain):
 
     programs = tmp_path / "programs"
     programs.mkdir()
-    repository = Path(__file__).resolve().parents[2]
-    baseline = programs / "Baseline.lean"
-    baseline.write_bytes(
-        subprocess.check_output(
-            [
-                "git",
-                "show",
-                "de2af9fff475135f25c1a3c8fa455a3803c84732:"
-                "backend/src/glitnir/lean/ProjectRead.lean",
-            ],
-            cwd=repository,
-            timeout=30,
-        )
+    fixture = (
+        Path(__file__).with_name("fixtures")
+        / "project_checking"
+        / "ReaderStartupBaseline.lean"
     )
+    baseline_bytes = fixture.read_bytes()
+    assert hashlib.sha256(baseline_bytes).hexdigest() == (
+        "df24d047aa641ee1d53ddfecca37ffb9bd8bcb2637ed4400e03357a92a6a55c4"
+    )
+    baseline = programs / "Baseline.lean"
+    baseline.write_bytes(baseline_bytes)
     current = programs / "Current.lean"
     shutil.copyfile(PROGRAMS / "ProjectRead.lean", current)
     inputs = tmp_path / "inputs"
