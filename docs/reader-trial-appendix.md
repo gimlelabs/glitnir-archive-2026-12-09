@@ -208,7 +208,7 @@ Record every item on the [setup record](#setup-record).
 
 - macOS or Linux, running VS Code 1.96 or newer locally (not a remote window, a
   container or a virtual workspace). On Linux, bubblewrap with unprivileged user
-  namespaces must work, as the [README](../README.md#install) describes.
+  namespaces must work, as the [setup guide](../extension/media/setup.md#requirements) describes.
 - `uv` and Python 3.12 or newer, and Lean 4.36.0 through elan:
   `elan toolchain install leanprover/lean4:v4.36.0`. These are present before
   the session; installing them is not part of the install segment.
@@ -531,10 +531,8 @@ participants the figures are about 29% and 32%. A point with no problems means
 
 ### Reporting
 
-Put the result in the release evidence (see
-[`lean-extension-release-evidence.md`](lean-extension-release-evidence.md) for how
-this project records evidence), under a heading "Reader trial". The section
-states, in this order:
+Record the result under **Reader trial** in the facilitator’s release evidence.
+See the [earlier release evidence](https://github.com/gimlelabs/glitnir/blob/d4f32853e8a4d763be7f03f7299669ef4a55d47f/docs/lean-extension-release-evidence.md) for the format. Include the following in order.
 
 1. **What was run.** Dates; valid and void sessions; participants' role
    descriptions and Lean levels; whether the quota was met; the environment from

@@ -155,8 +155,8 @@ test('without uv, Install uv is offered with its command and nothing runs withou
 test('the uv installer command is Homebrew or a pinned official installer, never an unversioned URL', () => {
   const {modules} = harness();
   assert.equal(modules.UV_VERSION, '0.12.23', 'the pinned uv release; bump it with the docs');
-  const docs = ['../../README.md', '../media/setup.md'].map(file => require('node:fs').readFileSync(path.join(__dirname, file), 'utf8'));
-  for (const text of docs) assert.ok(text.includes(`https://astral.sh/uv/${modules.UV_VERSION}/install.sh`), 'the docs show the pinned installer');
+  const setupGuide = require('node:fs').readFileSync(path.join(__dirname, '../media/setup.md'), 'utf8');
+  assert.ok(setupGuide.includes(`https://astral.sh/uv/${modules.UV_VERSION}/install.sh`), 'the setup guide shows the pinned installer');
   const parent = {HOMEBREW_PREFIX: '/evil', UV_INSTALL_DIR: '/evil', USER: 'me', TMPDIR: '/var/folders/x/T/', PATH: '/evil/bin'};
   assert.deepEqual(modules.uvInstaller('/usr/local/bin/brew', '/home/me', parent), {command: '/usr/local/bin/brew install uv',
     env: {PATH: '/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin', HOME: '/home/me', USER: 'me', TMPDIR: '/var/folders/x/T/', LANG: 'en_US.UTF-8'}}, 'only USER and TMPDIR come from the parent environment');

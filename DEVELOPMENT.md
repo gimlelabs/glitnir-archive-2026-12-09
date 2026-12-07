@@ -20,160 +20,23 @@ The repository has three parts:
 
 ## Architecture
 
-- **One renderer.** The backend's `glitnir/preview/app` is the canonical
-  renderer. `npm run compile` exports it from the Python in
-  `GLITNIR_BUILD_PYTHON` (`python -m glitnir.preview.editor --export`) into
-  `dist/media`, with `dist/editor-runtime.json` recording its identity. At
-  runtime the extension's probe refuses a backend whose renderer differs ("The
-  installed Glitnir runtime is incompatible with this Glitnir build"), so build
-  the extension against the wheel of the same commit. Do not maintain a second
-  renderer. The workbench is five scripts, `workbench.js`, `figures.js`,
-  `reading.js`, `inspector.js` and `chrome.js`, loaded in that order after
-  `export.js`, `circuits.js` and `cards.js`; they share their names through
-  `window.glitnirWorkbench`, which is the workbench's own namespace and no
-  interface. `index.html`'s tags are the one list of scripts: the webview
-  rewrites every tag and inserts its own at `<!-- host scripts -->`, the
-  renderer tests load what the page lists, and a gallery must do the same
-  rather than name the files.
-- **Thin, universal VSIX.** The packaged extension contains no Python, Lean or
-  Mathlib. Packaging pins the backend wheel in `backend/dist` (asset name, size,
-  SHA-256 and release tag) as `glitnirBackend` in the packaged `package.json`;
-  **Set Up Environment** downloads and verifies exactly that wheel.
-- **Layers.** The backend has six layers: `glitnir.providers`, `glitnir.lean`,
-  `glitnir.execution`, `glitnir.notebook`, `glitnir.preview` and `glitnir.service`.
-  A module imports only from its own layer or below, and
-  `backend/tests/test_layering.py` enforces it. `glitnir.preview` holds the
-  renderer's view-model and assets and starts no thread or server, but it is
-  not side-effect free: the editor's `--export` command writes the renderer
-  bundle, and snapshot fingerprints may run git.
-  `glitnir.service.preview` composes two components, `runs.DirectiveRuns`
-  (evidence and decision runs, remembered Lean output, saved failures) and
-  `views.ViewDrawing` (view jobs and saved drawings), which share its locks and
-  cancel event through a frozen `PreviewContext` and never hold the service.
-  `glitnir.notebook.records_schema` says what a well-formed
-  `<Notebook>.glitnir.json` is; `check_records` reads, writes and interprets
-  one. `notebook.proof_observations` validates and atomically replaces one
-  bounded, display-only `<Notebook>.glitnir-observations.json` sidecar, separate
-  from check, evidence, decision and view records. `service.cli` exposes a
-  versioned `observation` report with source-validated goals and a sampled
-  freshness label. It does not change project files or start a proof recording
-  or independent check; comparison can use private scratch and artifact cache.
-  `glitnir.lean.project_checking` holds the two checks, `check_project` and
-  `check_candidate`, and the orchestration between their Lean runs; the runs
-  themselves (`observer`), where a run failed (`failures`), examples checked
-  as theorems (`examples`), what the report and replay programs said
-  (`reports`, `replay`) and a decision block's text and verdict (`candidate`)
-  are its own modules.
-  Each dictionary that crosses a layer is a declared `TypedDict`, defined where
-  it is produced: the checker's result in `lean/results.py`, validated
-  provider output in `providers/outcomes.py`, the records file in
-  `notebook/records_schema.py` (whose validators are pinned to the shapes by
-  `tests/test_records_schema.py`), the directives in `notebook/directives.py`,
-  and what the renderer receives in `preview/snapshot.py` and
-  `preview/cards.py`. The helper programs' JSON in
-  `glitnir.lean` before its validators, provider output before its validator
-  and request bodies stay `dict[str, Any]`.
-- **Providers.** Optional features come from packages registered under the
-  `glitnir.providers` entry-point group, against the interfaces in
-  `backend/src/glitnir/providers/__init__.py`, with their output validated by
-  `glitnir/providers/outcomes.py`. The core backend has no runtime
-  dependencies; the Forseti provider is maintained and distributed privately.
-- **Proof authority.** Only the backend's sandboxed project check, with its
-  independent kernel replay, decides a status. The user guide's
-  [Checking](docs/guide.md#checking) and [Imports and caches](docs/guide.md#imports-and-caches)
-  sections describe the behavior users see; AGENTS.md states the invariants
-  that the replay cache and incremental replay must keep, and
-  `ProjectReplay.lean` documents the argument.
-- **Paired reporting.** One toolchain-compiled reporter shares the frozen raw
-  dependency import state, then independently finalizes each isolated own module.
-  The separate kernel replay remains the authority. See
-  [paired Lean reporting](docs/lean-reporting.md) for the import guards, region
-  lifetime, output limits and performance evidence.
-  [Reference report staging](docs/reference-report-staging.md) describes the
-  sparse reference namespace and the unchanged candidate provenance layout.
-  [Reader startup](docs/reader-startup.md) describes the frontend import boundary,
-  private native timing fields and pinned-baseline oracle.
-  The [remaining Mathlib bottlenecks](docs/mathlib-check-bottlenecks.md) profile
-  prioritizes path/staging work and separates it from reader import loading.
-  [Lexical path calculations](docs/lexical-paths.md) describes the POSIX fast
-  path and the filesystem/provenance checks it leaves in place.
-- **Replay inventory.** Prepared inspection asks Lake for the full private import
-  closure needed by reporting and kernel replay, including non-exported imports.
-  It preserves the saved source's module flag and visibility. Fingerprint v5
-  invalidates earlier saved results whose inventories could omit these inputs.
-- **Named proposition display.** A project check may record one head-definition
-  expansion for a named proposition, or the constructor signature of a
-  single-constructor proposition. The card labels it display only and states
-  its one-step/4096-character bound. Display work has separate heartbeat and
-  depth limits; failure leaves the proof status intact. The expansion follows
-  the saved claim's source/environment freshness. Older records have none;
-  check the notebook again to populate it.
-- **Saved results.** Fingerprint v6 binds the actual input map recorded by the
-  explicit check (`lean/checked_inputs.py`), in `<Notebook>.glitnir-inputs.json`.
-  Readers compare captured artifact/toolchain/source/configuration contents and
-  inventory membership without invoking Lean, Lake or project code. Descriptor
-  traversal refuses symbolic links/nonregular files, enforces resource limits,
-  and rechecks mutations. Within one comparison, a bounded parent-descriptor
-  LRU avoids repeated ancestor walks while retaining final binding checks. A
-  bounded process-local LRU reuses a digest only while
-  its inode, device, size, mode, mtime, ctime and link count still match. No stat
-  signature or absolute path enters a portable identity.
-  Missing, foreign, malformed, raced or unsupported provenance is unverified.
-  Lake preparation is always unverified: matching compiled files does not prove
-  their source/build inputs are current. In particular, reading `include_str`
-  data after compilation cannot attest what the artifact embedded. Definite
-  captured-file changes are stale even when build provenance is unsupported.
-  Toolchain-only checks can be current under the trusted installed-toolchain
-  boundary. Older v5 records remain historical and readable; check again to
-  record an input map. Per-claim source-prefix binding and independent kernel
-  replay remain; supported toolchain-only currentness additionally binds the whole
-  saved file. A partial recheck does not grant its new map to carried claims.
+- `backend/src/glitnir/lean/` elaborates and replays saved Lean code in a sandbox.
+  `notebook/` reads the file and its saved records. `service/` runs checks and
+  serves previews. `providers/` defines optional checks, views and handoffs.
+- `backend/src/glitnir/preview/app/` is the renderer for the editor and HTML
+  export. During compilation, `glitnir.preview.editor --export` copies it from
+  the installed wheel to `dist/media` and records its identity. The extension
+  verifies that identity at startup.
+- `extension/src/` owns VS Code commands, environment setup and the webview
+  bridge. `lean-extension/` contains the separate Lake package for tagged
+  proof explanations.
 
-  Cooperating backend writers serialize each notebook's records read/modify/write
-  through `notebook.records_lock.records_transaction`. The hidden
-  `.<Notebook>.glitnir.json.lock` file stays beside the records: never remove it
-  while writers may be active. A fresh descriptor per transaction uses `flock`
-  on supported local filesystems. Acquisition waits at most five seconds and
-  honors Stop/close; Lean and provider execution never hold it. Source and
-  cancellation are rechecked after acquisition. Lock entry and save failures
-  follow each writer's existing error handling. Readers remain lock-free;
-  input maps and records are still separate atomic replacements, so readers
-  must fail closed on mixed generations. This coordinates cooperating same-user
-  writers; it does not prevent a user replacing the lock during a transaction.
+Keep the [records lock](backend/src/glitnir/notebook/records_lock.py) in place
+while any process can write check records.
 
-  Capture and input-map readers share a ceiling of 150,000 file records. A
-  measured full-Mathlib notebook with additional packages requires about 115,000
-  records after including the trusted toolchain and source inventories. Input
-  maps have a separate 64 MiB limit. The 32 GiB
-  snapshot byte budget, 500,000 traversal-entry budget, deadlines, cancellation
-  and independent replay checks still apply; Lake build provenance remains
-  unverified even when captured bytes match.
-
-  Snapshot capture also reuses input-parent descriptors within one capture:
-  at most 32 retained handles, with a separate bounded directory-identity map.
-  Every component is opened without following links; eviction/reopening checks
-  the remembered identity. Before returning a snapshot, capture rechecks live
-  bindings from children to ancestors, so a moved or replaced parent cannot
-  hide behind an open handle. All handles close on success, error or Stop.
-  File contents are still read and hashed for every capture; this caches only
-  directory handles and does not change the snapshot identity or proof checks.
-
-The [freshness regressions](docs/freshness-reproductions.md) exercise transitive
-artifact changes, unsupported embedded-input provenance and swapped artifacts
-using real Lean checks and preview status. Run `backend/scripts/measure_freshness.py
-PATH/Notebook.lean` in a fresh installed-wheel process to report first-open and
-repeated-open timings, actual hashed bytes, peak RSS and verification status.
-The first process open may benefit from the OS file cache; it is not a cold-disk
-benchmark. Repeat comparisons still walk/stat the inventory.
-Live HTTP reads use the service-owned background fingerprint worker; pending
-reads collect needed imports without fingerprint I/O, then completed frozen
-memos are delivered once within a short rejection deadline. See
-[background verification](docs/background-freshness.md) for scheduling, currency
-and measurement details. Synchronous CLI and action validation are unchanged.
-The
-[1.x compatibility contract](docs/1.x-compatibility.md) separates stable
-core promises from experimental integrations and lists the remaining release
-evidence.
+See [AGENTS.md](AGENTS.md) for invariants and the
+[engineering archive](docs/repository-restart.md) for implementation notes,
+measurements and migration history.
 
 ## Build and test
 
@@ -371,8 +234,7 @@ over, filtered through the registry's extras. **Install uv** runs Homebrew or th
 official installer of `UV_VERSION` in `extension/src/backend-install.ts`, in a
 terminal created with an explicit environment and `strictEnv: true` (the host
 test checks that neither the editor's environment nor `terminal.integrated.env`
-reaches it); bump it, and the version shown in the README
-and `extension/media/setup.md`, to a uv release at least two weeks old.
+reaches it); bump it, and the version shown in `extension/media/setup.md`, to a uv release at least two weeks old.
 
 ## Static export (galleries)
 
