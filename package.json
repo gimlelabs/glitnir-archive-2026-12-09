@@ -2,7 +2,7 @@
   "name": "glitnir",
   "displayName": "Glitnir — Lean Notebooks",
   "description": "Read, explore and check Lean notebooks beside their source.",
-  "version": "0.2.4",
+  "version": "1.0.0",
   "publisher": "gimle",
   "license": "MIT",
   "icon": "extension/icon/glitnir-128.png",
@@ -10,7 +10,6 @@
     "color": "#15171a",
     "theme": "dark"
   },
-  "preview": true,
   "homepage": "https://github.com/gimlelabs/glitnir#readme",
   "bugs": {
     "url": "https://github.com/gimlelabs/glitnir/issues"

@@ -32,19 +32,19 @@ checked-in [`Examples/Counter.lean`](Examples/Counter.lean) adapts an existing
 notebook proof: its two explanations make the recurrence fact and the use of
 the induction hypothesis visible in Glitnir's reading view.
 
-Lake can also take this package from the 0.2.3 tag of the public Glitnir Git
-repository in a Lean 4.36.0 project:
+For a Lean 4.36.0 project, you can also pin the package to this commit in
+the public Glitnir repository:
 
 ```toml
 [[require]]
 name = "glitnir_extension"
 git = "https://github.com/gimlelabs/glitnir.git"
-rev = "v0.2.3"
+rev = "4c7c0e0b53f0dd77e5ff2d92dfcd36169ba5e45b"
 subDir = "lean-extension"
 ```
 
-The immutable 0.2.0 tag targets Lean 4.35.0 and remains historical; Glitnir
-0.2.3 reads those projects but does not check them. An earlier pilot revision
+The archived 0.2.0 tag targets Lean 4.35.0. Glitnir 1.0 can read those
+notebooks. Checking requires a project on Lean 4.36.0. An earlier pilot revision
 was fetched and built from the public URL:
 
 ```toml
