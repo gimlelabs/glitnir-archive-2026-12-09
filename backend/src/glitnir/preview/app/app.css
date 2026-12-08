@@ -23,7 +23,9 @@ button:hover:not(:disabled){background:var(--blue-soft)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ic{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .muted{color:var(--muted)}.small{font-size:11px}
-code,pre,.mono{font-family:var(--mono);font-size:12px}
+/* Override the editor webview's defaults without overriding notebook-specific code styles. */
+html body code{color:inherit;background:transparent;padding:0;border-radius:0}
+html body code,pre,.mono{font-family:var(--mono);font-size:12px}
 pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 kbd{font:500 10.5px var(--mono);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--paper);color:var(--muted)}
 .primary{background:var(--blue);color:var(--on-accent);border-color:var(--blue)}
@@ -767,10 +769,6 @@ button.file.help-icon{width:auto;height:auto;border:0;border-radius:3px;padding:
 .goal-navigation button,.goal-navigation select{min-height:30px;padding:3px 6px;font-size:12px}
 .goal-navigation select{width:100%;min-width:0}
 .goal-inference{margin-top:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--paper)}
-/* Keep proof labels on their diagram or button surface in editor webviews. */
-.goal-inference code, .derivation-target code, .derivation-tree code, .derivation-unlinked button code {
-  color: inherit; background: transparent; padding: 0;
-}
 .goal-inference-premises{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px;margin-top:7px}
 .goal-inference-branch{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;text-align:center}
 .goal-inference-tactic,.goal-inference-rule code{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
