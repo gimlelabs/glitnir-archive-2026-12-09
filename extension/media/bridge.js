@@ -45,7 +45,7 @@
       document.body.classList.toggle('unsaved-lean', dirty);
       const state = document.getElementById('editor-state');
       state.hidden = !dirty;
-      state.textContent = dirty ? 'Unsaved Lean changes — save or revert before checking. Preview shows the saved source.' : '';
+      state.textContent = dirty ? 'Unsaved Lean changes. Check saves this notebook before running.' : '';
     }
   });
   window.glitnirHost = {
@@ -84,6 +84,11 @@
       return reply.json.diff;
     },
     openSource(cell) { vscode.postMessage({type: 'source', ...cell}); },
+    async prepareCheck() {
+      const reply = await request('', {}, 'prepareCheck');
+      if (reply.status !== 200) throw new Error(reply.json?.error || 'Could not save the notebook.');
+      return reply.json.sha256;
+    },
     async fetch(path, options = {}) {
       if (dirty && options.method === 'POST' && !STOP_PATHS.includes(path)) {
         return new Response(JSON.stringify({error: 'Save or revert unsaved Lean files first.'}), {status: 409});

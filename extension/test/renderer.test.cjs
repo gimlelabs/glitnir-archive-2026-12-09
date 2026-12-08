@@ -1859,17 +1859,17 @@ test('circuit diagrams label edges and preserve exploration across refresh and e
     assert.equal(d.querySelector('.diagram-viewport').scrollLeft,82);
     assert.equal(d.activeElement.dataset.command,'in');
     d.querySelector('[data-command=expand]').click();
-    assert.ok(d.querySelector('dialog').open);
-    assert.ok(d.querySelector('dialog .circuit-scene'));
-    const summary=d.querySelector('dialog .diagram-proof summary');summary.click();summary.focus();
+    assert.ok(d.querySelector('#diagram-dialog').open);
+    assert.ok(d.querySelector('#diagram-dialog .circuit-scene'));
+    const summary=d.querySelector('#diagram-dialog .diagram-proof summary');summary.click();summary.focus();
     await window.glitnirPoll();
-    assert.equal(d.querySelector('dialog .diagram-proof').open,true);
-    assert.equal(d.activeElement,d.querySelector('dialog .diagram-proof summary'));
-    d.querySelector('dialog .diagram-viewport').focus();
+    assert.equal(d.querySelector('#diagram-dialog .diagram-proof').open,true);
+    assert.equal(d.activeElement,d.querySelector('#diagram-dialog .diagram-proof summary'));
+    d.querySelector('#diagram-dialog .diagram-viewport').focus();
     await window.glitnirPoll();
-    assert.equal(d.activeElement,d.querySelector('dialog .diagram-viewport'));
+    assert.equal(d.activeElement,d.querySelector('#diagram-dialog .diagram-viewport'));
     d.querySelector('[data-act=diagram-close]').click();
-    assert.equal(d.querySelector('dialog').open,false);
+    assert.equal(d.querySelector('#diagram-dialog').open,false);
     assert.equal(d.activeElement.dataset.command,'expand');
     d.querySelector('[data-command=labels]').click();
     assert.equal(d.querySelectorAll('#doc .circuit-condition').length,0);
@@ -2324,18 +2324,45 @@ test('a failed view keeps the lines of its Lean error, as text', async () => {
   } finally { window.close(); }
 });
 
+test('Check saves a dirty notebook before posting its new digest and loose files hide project details', async () => {
+  const snapshot = projectNotebook();
+  snapshot.preview.project = {kind: 'loose'};
+  const messages = [];
+  const savedDigest = 'f'.repeat(64);
+  const window = await renderSnapshot(snapshot, {onMessage: m => messages.push(m), onPrepareCheck: () => ({status: 200, json: {sha256: savedDigest}})});
+  try {
+    const button = window.document.getElementById('check-project');
+    assert.equal(button.textContent, 'Check');
+    assert.equal(window.document.getElementById('inspect-project').hidden, true);
+    window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'editorState', dirty: true}}));
+    button.click();
+    await new Promise(resolve => setTimeout(resolve, 30));
+    const actions = messages.filter(message => message.type === 'prepareCheck' || message.path === '/api/project/check');
+    assert.deepEqual(actions.map(message => message.type), ['prepareCheck', 'request']);
+    assert.deepEqual(JSON.parse(actions[1].body), {sha256: savedDigest});
+  } finally { window.close(); }
+});
+
 test('project inspection runs only on click and unsaved files stay off the wire', async () => {
   const requests = [];
   const snapshot = {file: 'A.lean', sha256: 'a'.repeat(64), checking: [], check_errors: {}, claims: [], links: [], cells: [], preview: {mode: 'project', notice: 'Saved-source preview.', project: {kind: 'lake', root: '/project', toolchain: 'leanprover/lean4:v4.35.0'}}};
-  const window = await renderSnapshot(snapshot, {onMessage: message => requests.push(message)});
+  const window = await renderSnapshot(snapshot, {onMessage: message => requests.push(message), onWindow: window => {
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new window.Event('close')); };
+  }});
   try {
     const button = window.document.getElementById('inspect-project');
     assert.equal(button.hidden, false);
+    assert.ok(button.closest('#notebook-view-options'));
+    assert.equal(window.document.getElementById('project-details-dialog').open, false);
     assert.equal(requests.filter(r => r.path === '/api/project/inspect').length, 0);
     window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'editorState', dirty: true, mode: 'project'}}));
     button.click();
     await new Promise(resolve => setTimeout(resolve, 30));
     assert.equal(requests.filter(r => r.path === '/api/project/inspect').length, 0);
+    assert.match(window.document.getElementById('project-inspection').textContent, /Save or revert/);
+    assert.equal(window.document.getElementById('load-error').hidden, true, 'inspection errors stay in the modal');
+    window.document.getElementById('project-details-close').click();
     window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'editorState', dirty: false, mode: 'project'}}));
     button.click();
     await new Promise(resolve => setTimeout(resolve, 30));
@@ -2352,14 +2379,24 @@ test('project inspection is reported from snapshots for the saved source it read
   const snapshot = {file: 'A.lean', sha256: 'a'.repeat(64), checking: [], check_errors: {}, claims: [], links: [], cells: [], preview: {mode: 'project', notice: 'Saved-source preview.', project: {kind: 'lake', root: '/project', toolchain: 't'},
     inspection: {status: 'running', source_sha256: 'a'.repeat(64), message: 'Inspecting the saved project setup'}}};
   const requests = [];
-  const window = await renderSnapshot(snapshot, {onMessage: message => requests.push(message)});
+  const window = await renderSnapshot(snapshot, {onMessage: message => requests.push(message), onWindow: window => {
+    window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+    window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new window.Event('close')); };
+  }});
   const $ = id => window.document.getElementById(id);
   try {
-    assert.equal($('inspect-project').disabled, true, 'one inspection or check at a time');
-    assert.equal($('inspect-project').textContent, 'Reading project setup…');
+    const dialog = $('project-details-dialog');
+    const more = $('notebook-view-options');
+    assert.equal(dialog.open, false, 'polling never opens the dialog');
+    assert.equal($('inspect-project').disabled, false, 'an active inspection can be reopened');
     assert.equal($('check-project').disabled, true);
-    assert.match($('project-inspection').textContent, /Inspecting the saved project setup…/);
-    $('project-inspection').querySelector('[data-act="inspect-cancel"]').click();
+    more.open = true;
+    $('inspect-project').click();
+    assert.equal(dialog.open, true);
+    assert.equal(more.open, false);
+    assert.equal($('project-details-stop').hidden, false);
+    assert.match($('project-inspection').textContent, /Inspecting the saved Lake project…/);
+    $('project-details-stop').click();
     await new Promise(resolve => setTimeout(resolve, 30));
     assert.deepEqual(requests.filter(r => r.path === '/api/project/inspect/cancel').map(r => [r.method, r.body]), [['POST', '{}']], 'Stop cancels the inspection');
     snapshot.preview.inspection = {status: 'resolved', source_sha256: 'a'.repeat(64), message: 'Module setup resolved for <A>.', resolution: {kind: 'prepared_local', packages: [{name: 'dep', path: 'p', entry: {}}]}};
@@ -2367,31 +2404,34 @@ test('project inspection is reported from snapshots for the saved source it read
     assert.equal($('inspect-project').disabled, false);
     assert.match($('project-inspection').textContent, /Project setup ready/);
     assert.match($('project-inspection').textContent, /Toolchain t/);
-    assert.match($('project-inspection').textContent, /To verify the proofs, run Check saved file/);
+    assert.match($('project-inspection').textContent, /To verify the proofs, run Check/);
     assert.equal($('project-inspection').querySelector('details summary').textContent, 'Local dependencies');
     assert.match($('project-inspection').querySelector('details').textContent, /Git revision/);
-    const dismiss = $('project-inspection').querySelector('[data-act="inspect-dismiss"]');
-    assert.equal(dismiss.getAttribute('aria-label'), 'Dismiss project inspection result');
-    assert.ok(dismiss.querySelector('svg'));
-    dismiss.click();
-    assert.equal($('project-inspection').hidden, true);
-    assert.equal(window.document.activeElement, $('inspect-project'));
+    const dependencies = $('project-inspection').querySelector('details');
+    dependencies.open = true;
     await window.glitnirPoll();
-    assert.equal($('project-inspection').hidden, true, 'the same result stays dismissed on poll');
+    assert.equal($('project-inspection').querySelector('details'), dependencies, 'unchanged polling preserves the expanded list');
+    assert.equal(dependencies.open, true);
+    $('project-details-close').click();
+    assert.equal(dialog.open, false);
+    assert.equal(window.document.activeElement, more.querySelector('summary'));
+    await window.glitnirPoll();
+    assert.equal(dialog.open, false, 'polling never reopens a dismissed modal');
     snapshot.preview.inspection.status = 'running';
     await window.glitnirPoll();
-    assert.equal($('project-inspection').hidden, false);
-    assert.ok($('project-inspection').querySelector('[data-act="inspect-cancel"]'));
+    assert.equal(dialog.open, false);
+    $('inspect-project').click();
+    assert.equal($('project-details-stop').hidden, false);
     snapshot.preview.inspection.status = 'resolved';
     await window.glitnirPoll();
-    assert.equal($('project-inspection').hidden, false, 'a new result appears even for the same source');
+    assert.equal($('project-details-stop').hidden, true);
     snapshot.preview.inspection.resolution.packages = [];
     await window.glitnirPoll();
     assert.equal($('project-inspection').querySelector('details'), null, 'no disclosure for an empty list');
     assert.match($('project-inspection').textContent, /No local dependencies listed/);
     snapshot.preview.inspection.source_sha256 = 'b'.repeat(64);
     await window.glitnirPoll();
-    assert.equal($('project-inspection').hidden, true, 'an inspection of another saved source is not shown');
+    assert.doesNotMatch($('project-inspection').textContent, /Project setup ready/, 'an inspection of another saved source is not shown');
   } finally { window.close(); }
 });
 
@@ -2473,7 +2513,8 @@ test('views are drawn in the background: progress, Stop and Draw again', async (
 test('project checks show historical compiled propositions separately from source', async () => {
   const requests = [];
   const snapshot = {file: 'A.lean', sha256: 'b'.repeat(64), checking: [], check_errors: {}, claims: [], links: [], cells: [], preview: {mode: 'project', notice: 'Saved-source preview.', project: {kind: 'loose'}, check: {status: 'checked_snapshot', source_sha256: 'a'.repeat(64), environment_sha256: 'c'.repeat(64), message: 'Last checked snapshot', resolution: {kind: 'prepared_local', packages: [{name: '<dep>', path: 'vendor/dep', entry: {rev: 'abc'}}]}, theorems: [{name: 'N.result', type: '<script>x</script>', status: 'assumptions', axioms: [{name: 'custom', module: 'A'}]}, {name: '_private.A.0._glitnir_example_40', example: true, start_line: 3, end_line: 3, type: '1 = 1', status: 'checked', axioms: []}]}}};
-  const window = await renderSnapshot(snapshot, {katex: true, onMessage: message => requests.push(message)});
+  let saveRefused = true;
+  const window = await renderSnapshot(snapshot, {katex: true, onPrepareCheck: () => saveRefused ? {status: 409, json: {error: "Could not save"}} : undefined, onMessage: message => requests.push(message)});
   try {
     const panel = window.document.getElementById('project-check');
     assert.match(panel.textContent, /example \(line 3\) ·\s*Kernel checked/);
@@ -2517,6 +2558,7 @@ test('project checks show historical compiled propositions separately from sourc
     window.document.getElementById('check-project').click();
     await new Promise(resolve => setTimeout(resolve, 30));
     assert.equal(requests.filter(r => r.path === '/api/project/check').length, 0);
+    saveRefused = false;
     window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'editorState', dirty: false, mode: 'project'}}));
     window.document.getElementById('check-project').click();
     await new Promise(resolve => setTimeout(resolve, 30));
@@ -3717,7 +3759,7 @@ test('the inspector shows a claim’s proof goals at each tactic step as a histo
   try {
     const button = insp.querySelector('.goal-section > [data-act="goal"]');
     assert.equal(button.textContent, 'Show proof steps');
-    assert.match(insp.querySelector('.goal-section').textContent, /Run Check saved file to update the proof status/);
+    assert.match(insp.querySelector('.goal-section').textContent, /Run Check to update the proof status/);
     assert.equal(messages.filter(m => m.path?.startsWith('/api/proof/')).length, 0, 'nothing runs until asked');
     button.focus();
     button.click(); await settle(20);
@@ -4620,7 +4662,7 @@ test('a claim card, the inspector and r check the saved file through that claim'
     $('doc').dispatchEvent(new window.KeyboardEvent('keydown', {key: 'r', bubbles: true})); await settle(30);
     assert.deepEqual(checks().at(-1), {sha256, through_line: 14}, 'r checks through the selected claim');
     $('check-project').click(); await settle(30);
-    assert.deepEqual(checks().at(-1), {sha256}, 'Check saved file checks all of it');
+    assert.deepEqual(checks().at(-1), {sha256}, 'Check checks all of it');
     // A button of an earlier saved file never checks other lines.
     const count = checks().length;
     const stale = d.querySelector('#insp [data-act="check-through"]');
@@ -6792,8 +6834,12 @@ test('check timing survives an old poll resolving after the start request succee
 
 test('refreshing proof goals shows activity and disables competing checks', async () => {
   const snapshot=projectNotebook();
-  let trace=goalTrace(snapshot.sha256);
-  const w=await renderSnapshot(snapshot,{onProof:message=>{
+  snapshot.preview.freshness = {status: 'checking'};
+  let trace=goalTrace(snapshot.sha256), pollProof;
+  const w=await renderSnapshot(snapshot,{onWindow: window => {
+    const schedule = window.setTimeout.bind(window);
+    window.setTimeout = (fn, delay) => delay === 750 ? (pollProof = fn, 0) : schedule(fn, delay);
+  }, onProof:message=>{
     if(message.path==='/api/proof/start') trace={status:'running',id:'refreshing',source_sha256:snapshot.sha256,nodes:[],message:'Recording saved tactic goals'};
     return trace;
   }});
@@ -6802,11 +6848,18 @@ test('refreshing proof goals shows activity and disables competing checks', asyn
     d.querySelector('#insp [data-act="goal"]').click(); await settle();
     d.querySelector('#insp [data-act="goal"]').click(); await settle();
     assert.match(d.querySelector('#run-activity .proof-progress-title').textContent,/Refreshing proof goals/);
+    assert.equal(d.getElementById('live-status').hidden, true);
+    assert.match(d.getElementById('freshness-detail').textContent, /Checking freshness/);
+    assert.equal(d.getElementById('freshness-detail').hidden, false);
     assert.match(d.querySelector('#run-activity .proof-progress-stage').textContent,/Recording saved tactic goals/);
     assert.equal(d.querySelector('#insp [data-act="check-through"]').disabled,true);
     assert.equal(d.getElementById('check-project').disabled,true);
     assert.equal(d.querySelector('#insp [data-act="goal"]'),null);
     assert.ok(d.querySelector('#run-activity .proof-progress [data-act="goal-cancel"]'));
+    trace = goalTrace(snapshot.sha256, {id: 'refreshing'});
+    await pollProof();
+    assert.equal(d.getElementById('live-status').hidden, false);
+    assert.equal(d.getElementById('freshness-detail').hidden, true);
   } finally {w.close();}
 });
 

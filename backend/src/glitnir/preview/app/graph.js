@@ -345,7 +345,7 @@
   const nodeList = (ids, model, staticPage) => ids.length ? ids.map(id => {
     const label = esc(model.byId.get(id)?.fullLabel || model.byId.get(id)?.name || id);
     return staticPage ? label : `<button type="button" class="graph-relation" data-act="graph-select" data-graph-id="${esc(id)}">${label}</button>`;
-  }).join(', ') : 'None';
+  }).join(staticPage ? ', ' : ' ') : 'None';
   function safeHTTPS(value) {
     if (typeof value !== 'string' || /\s/.test(value)) return '';
     try { const url = new URL(value); return url.protocol === 'https:' && url.hostname ? value : ''; } catch { return ''; }

@@ -23,7 +23,9 @@ button:hover:not(:disabled){background:var(--blue-soft)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ic{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .muted{color:var(--muted)}.small{font-size:11px}
-code,pre,.mono{font-family:var(--mono);font-size:12px}
+/* Override the editor webview's defaults without overriding notebook-specific code styles. */
+html body code{color:inherit;background:transparent;padding:0;border-radius:0}
+html body code,pre,.mono{font-family:var(--mono);font-size:12px}
 pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 kbd{font:500 10.5px var(--mono);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--paper);color:var(--muted)}
 .primary{background:var(--blue);color:var(--on-accent);border-color:var(--blue)}
@@ -111,7 +113,12 @@ h1{font:600 30px/1.25 var(--sans);margin:0 0 6px;letter-spacing:-.5px;text-wrap:
 .proof-graph-layout>.proof-graph-canvas{grid-column:1;grid-row:1;max-height:72vh}
 .proof-graph-layout>.proof-graph-detail{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:72vh;overflow:auto}
 .proof-edge.related{stroke:var(--blue);stroke-width:2.5}
-.proof-graph-detail button.graph-relation{display:inline;padding:0;margin:0;color:var(--blue);text-decoration:underline;font:inherit;text-align:left}
+.proof-graph-detail .graph-relation{
+  display:inline-block;max-width:100%;margin:0 4px 4px 0;padding:3px 8px;
+  color:var(--blue);background:var(--blue-soft);border-color:var(--border);
+  font:500 11.5px/1.35 var(--mono);text-align:left;overflow-wrap:anywhere
+}
+.proof-graph-detail .graph-relation:hover,.proof-graph-detail .graph-relation:focus-visible{border-color:var(--blue)}
 .proof-map{height:auto;display:block;transition:width .12s ease}
 .proof-graph-canvas[data-scope=focused]>.proof-map{margin-inline:auto}
 .proof-graph-canvas[data-fit=true]>.proof-map{height:100%;max-width:100%}
@@ -404,15 +411,18 @@ button.help-icon:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .cellwrap:hover>.cell-tools,.cellwrap:focus-within>.cell-tools{opacity:1}
 .cellwrap:has(>.prose)>.cell-tools{position:relative;float:right;top:0;margin-left:12px}
 .cell-tools button,.cell-tools summary{padding:2px 7px;font-size:11px;color:var(--muted);background:var(--paper);border:1px solid var(--border);border-radius:5px;font-weight:500;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.banner.info{background:var(--green-soft);color:var(--green)}
-.banner.info button{border-color:currentColor;color:inherit;padding:3px 9px}
-:is(#project-inspection,.check-result):has(>.result-dismiss){position:relative;padding-inline-end:40px}
-:is(#project-inspection,.check-result)>.result-dismiss{position:absolute;inset-block-start:4px;inset-inline-end:4px;inline-size:26px;block-size:26px;border-color:transparent;padding:0}
-:is(#project-inspection,.check-result)>.result-dismiss:hover{background:var(--blue-soft)}
+.check-result:has(>.result-dismiss){position:relative;padding-inline-end:40px}
+.check-result>.result-dismiss{position:absolute;inset-block-start:4px;inset-inline-end:4px;inline-size:26px;block-size:26px;border-color:transparent;padding:0}
+.check-result>.result-dismiss:hover{background:var(--blue-soft)}
 .inspection-summary{display:grid;gap:3px;min-width:0;flex-basis:100%;overflow-wrap:anywhere}
 .inspection-summary>span{min-width:0}
 .inspection-summary p{margin:0}
-#project-inspection>details{flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+#project-details-dialog{width:min(32rem,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:16px;background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:8px;box-shadow:0 10px 30px var(--shadow)}
+#project-details-dialog::backdrop{background:#0008}
+#project-details-title{margin:0 0 12px;font-size:18px}
+#project-inspection{overflow-wrap:anywhere}
+#project-inspection>details{margin-top:12px}
+.project-details-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
 #project-inspection>details>summary{cursor:pointer;width:fit-content}
 .warn-text{color:var(--amber)}
 @media (max-width:760px){.cellwrap>.cell-tools{position:static;opacity:1;justify-content:flex-end;margin-bottom:4px}}

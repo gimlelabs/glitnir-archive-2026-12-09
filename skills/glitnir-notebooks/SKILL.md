@@ -271,7 +271,7 @@ report that step as not run and why.
 1. Save the source. Run the project's existing Lean validation, usually
    `lake env lean path/to/Notebook.lean` from its Lake root. Read diagnostics:
    successful elaboration can still include `sorry` or declared axioms.
-2. Use **Check saved file** and inspect the full result, compiled
+2. Use **Check** and inspect the full result, compiled
    propositions and assumptions. Checks save results to
    `<Notebook>.glitnir.json`; do not hand-edit it. For headless validation see
    [references/current-runtime.md](references/current-runtime.md).

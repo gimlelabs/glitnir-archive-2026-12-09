@@ -18,7 +18,8 @@ scrolls to changes. **Needs review** lists claims that need attention. Use
 
 ## Checking
 
-Save, then choose **Check saved file**. Glitnir elaborates the file in a sandbox
+Choose **Check**. In VS Code, Glitnir saves edits to the open notebook first.
+It then elaborates the file in a sandbox
 and independently replays its declarations in Lean's kernel. Checking requires
 Lean 4.36.0. In a Lake project, build the dependencies first with `lake build`.
 For Mathlib, run `lake exe cache get` before building.
@@ -30,7 +31,8 @@ For Mathlib, run `lake exe cache get` before building.
 | **assumptions** | The proof depends on extra axioms. Inspect the list. |
 
 Select a claim and choose **Check lines 1–…** to check through that claim.
-Later claims retain their prior results, marked **Not rechecked**. Unsupported
+Save your edits before using this action. Later claims retain their prior results,
+marked **Not rechecked**. Unsupported
 commands such as `#eval` and `#check` stop the check at that point. A stopped
 or failed check gives no new verdict for unfinished claims.
 
@@ -55,6 +57,8 @@ verdicts file, it displays new results without saving them. Move the old file
 aside to resume saving.
 
 ### Imports and caches
+
+**More → Project details** shows a Lake project’s toolchain and local dependencies.
 
 The first check replays imported libraries. This can take many minutes for
 Mathlib. Later checks reuse the replay while its inputs match. Changes to the

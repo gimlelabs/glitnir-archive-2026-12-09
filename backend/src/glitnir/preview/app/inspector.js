@@ -185,7 +185,7 @@
     return `<section class="proof-progress"><div class="check-progress-copy"><span class="check-progress-indicator" aria-hidden="true"></span><div><div role="status"><strong class="proof-progress-title">${run.trace.status === 'saving' ? 'Saving proof observation' : traceChecking(run.trace) ? 'Comparing proof inputs' : run.refreshing ? 'Refreshing proof goals' : 'Recording proof goals'}</strong><div class="proof-progress-stage goal-state">${esc(traceChecking(run.trace) ? run.trace.freshness.message || 'Comparing captured inputs' : run.trace.message || 'Preparing the saved proof')}…</div></div><div class="small muted proof-progress-time">${seconds}s elapsed</div></div></div><button type="button" class="secondary" data-act="goal-cancel"${run.trace.status === 'saving' ? ' disabled' : ''}>${run.trace.status === 'saving' ? 'Finishing' : traceChecking(run.trace) || !run.starting && !run.owned ? 'Stop following' : 'Cancel'}</button></section>`;
   }
   function proofGoalsHTML(c, range = c.project, renderSteps = goalStepsHTML, renderHeader) {
-    const head = `<h5>Proof steps ${helpHTML('proof-goals', 'About proof goals', 'See what Lean still needs to prove before and after each tactic. Run Check saved file to update the proof status.')}</h5>`;
+    const head = `<h5>Proof steps ${helpHTML('proof-goals', 'About proof goals', 'See what Lean still needs to prove before and after each tactic. Run Check to update the proof status.')}</h5>`;
     const section = (content, action = '', refresh = false) => renderHeader
       ? renderHeader(action) + content
       : `<div class="insp-section goal-section"><div class="goal-heading">${head}${refresh ? action : ''}</div>${content}${refresh ? '' : action}</div>`;
@@ -219,7 +219,7 @@
         display = trace;
         refresh = true;
       }
-      else { message = note('muted', `${trace.saved ? 'Saved observation: ' : ''}Recorded inputs matched the latest comparison sample. Goals are shown as recorded; use Check saved file for proof status.`); display = trace; refresh = true; }
+      else { message = note('muted', `${trace.saved ? 'Saved observation: ' : ''}Recorded inputs matched the latest comparison sample. Goals are shown as recorded; use Check for proof status.`); display = trace; refresh = true; }
     }
     const previous = !display && previousGoalTrace();
     if (previous) {

@@ -111,7 +111,7 @@ API started by a client with a session capability, not a standalone browser prev
 calculation, then Explore's Read, Route map and Statement graph. Follow the
 induction step to each support and inspect its source qualification. Export HTML
 and verify that the same explanations, mathematics and links remain readable.
-Use **Check saved file** if this copy should carry saved observations.
+Use **Check** if this copy should carry saved observations.
 
 The backend tests in `test_walkthrough_example.py` validate exact mappings and
 the canonical preview snapshot without Lean; its live tests build the source and

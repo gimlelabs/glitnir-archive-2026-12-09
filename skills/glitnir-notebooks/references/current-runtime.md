@@ -10,7 +10,7 @@ python -m glitnir.notebook check path/to/Notebook.lean
 ```
 
 This emits a JSON observation without writing `<Notebook>.glitnir.json`; the
-editor's **Check saved file** is what saves results. Exit 0 means the whole
+editor's **Check** is what saves results. Exit 0 means the whole
 snapshot passed and all reported named theorems use only the standard axiom
 policy; 1 means admitted/additional-assumption results, or claims withheld after
 a failing command (see `withheld`); 2 means unavailable.

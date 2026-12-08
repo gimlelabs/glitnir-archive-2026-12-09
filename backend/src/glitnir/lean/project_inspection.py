@@ -409,7 +409,7 @@ def inspect_project(
             "status": "resolved",
             "message": (
                 f"Module setup resolved for {setup['name']}. "
-                "Setup only; use Check saved file for independent observations. "
+                "Setup only; use Check for independent observations. "
                 "Prepared local dependency contents; "
                 "Git revision and cleanliness are not verified."
             ),

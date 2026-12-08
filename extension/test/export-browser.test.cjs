@@ -258,3 +258,59 @@ test('claim graph help appears above the adjacent theorem card', {skip: !chrome}
     await rm(directory, {recursive: true, force: true, maxRetries: 10, retryDelay: 100});
   }
 });
+
+test('notebook and proof code use the notebook palette under VS Code code styles', {skip: !chrome}, async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'glitnir-proof-labels-browser-'));
+  const child = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run',
+    `--user-data-dir=${directory}`, '--remote-debugging-port=0', 'about:blank'], {
+    stdio: ['ignore', 'ignore', 'pipe'], detached: useProcessGroup,
+  });
+  const closed = new Promise(resolve => child.once('close', resolve));
+  let client;
+  try {
+    const media = path.resolve(__dirname, '../../dist/media');
+    const css = ['app.css', 'cards.css'].map(name => readFileSync(path.join(media, name), 'utf8')).join('\n');
+    const file = path.join(directory, 'proof-labels.html');
+    writeFileSync(file, `<!doctype html><style>${css}</style>
+      <style>code { color: #888; background-color: #222; padding: 1px 3px; }</style>
+      <h3 class="card-header"><dfn><code>sum_add_zero</code></dfn><span class="card-signature"><code>Nat</code></span></h3>
+      <div class="prose"><code>prose code</code></div>
+      <section class="derivation-view">
+        <div class="derivation-target"><code>sample</code></div>
+        <div class="derivation-tree">
+          <button class="secondary derivation-rule" aria-pressed="true"><code>calc</code></button>
+          <div class="derivation-conclusion"><code>⊢ 2 + 3 = 5</code></div>
+          <div class="derivation-gap"><code>⊢ True</code></div>
+        </div>
+        <ul class="derivation-unlinked"><li><button class="secondary"><code>exact</code></button></li></ul>
+      </section>
+      <div class="goal-inference"><button class="goal-branch-button" aria-pressed="true"><code>⊢ True</code></button></div>`);
+    client = await pageClient(await devtools(child));
+    await client.send('Page.enable');
+    const loaded = client.event('Page.loadEventFired');
+    await client.send('Page.navigate', {url: pathToFileURL(file).href});
+    await loaded;
+    for (const theme of ['light', 'dark']) {
+      const {result} = await client.send('Runtime.evaluate', {returnByValue: true, expression: `(() => {
+        document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+        const labels = [...document.querySelectorAll('.card-header code, .derivation-view code, .goal-inference code')];
+        const styles = labels.map(label => {
+          const style = getComputedStyle(label);
+          return [label.textContent, style.backgroundColor, style.color === getComputedStyle(label.parentElement).color, style.padding];
+        });
+        const prose = getComputedStyle(document.querySelector('.prose code'));
+        return {styles, prose: [prose.backgroundColor, prose.padding]};
+      })()`});
+      assert.equal(result.value.styles.length, 8);
+      assert.deepEqual(result.value.prose, [theme === 'light' ? 'rgb(238, 242, 246)' : 'rgb(24, 32, 42)', '1px 4px']);
+      for (const [label, background, matchesParent, padding] of result.value.styles) {
+        assert.equal(background, 'rgba(0, 0, 0, 0)', `${theme}: ${label} has no host background`);
+        assert.equal(matchesParent, true, `${theme}: ${label} uses the surrounding text color`);
+        assert.equal(padding, '0px', `${theme}: ${label} has no host padding`);
+      }
+    }
+  } finally {
+    await stopBrowser(child, closed, client);
+    await rm(directory, {recursive: true, force: true, maxRetries: 10, retryDelay: 100});
+  }
+});
