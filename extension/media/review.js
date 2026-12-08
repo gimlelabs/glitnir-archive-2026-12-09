@@ -169,7 +169,7 @@
         pendingReveal = message;
       } else applySourceReveal(message);
     }
-    if (message.type === 'reviewCommand' && (!linkedView() || message.action === 'help')) ({next: () => move(1), previous: () => move(-1), help: helpOpen})[message.action]?.();
+    if (message.type === 'reviewCommand' && !$('project-details-dialog')?.open && (!linkedView() || message.action === 'help')) ({next: () => move(1), previous: () => move(-1), help: helpOpen})[message.action]?.();
   });
   document.addEventListener('click', event => {
     if (event.target.closest('#keys-open')) helpFocus = document.activeElement;

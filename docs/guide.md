@@ -58,7 +58,7 @@ aside to resume saving.
 
 ### Imports and caches
 
-**Project details** shows a Lake project’s toolchain and local dependencies.
+**More → Project details** shows a Lake project’s toolchain and local dependencies.
 
 The first check replays imported libraries. This can take many minutes for
 Mathlib. Later checks reuse the replay while its inputs match. Changes to the

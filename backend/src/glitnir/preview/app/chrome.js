@@ -4,7 +4,7 @@
   const workbench = window.glitnirWorkbench;
   const {$, API, HOST, LABEL, UI, assetPath, breakableName, cancelCheck, cancelGoals, cancelInspection,
     cancelView, cellView, checkBusy, checkProject, checking, claim, claimLabel, claims, closeDiagram,
-    currencyNoted, currencyText, decisionAction, diagramAction, editGoalSource, esc, fetch, heldRendering, helpHTML, icon, images,
+    currencyNoted, currencyText, decisionAction, diagramAction, editGoalSource, esc, fetch, heldRendering, helpHTML, images,
     graphNode, hasExploreDerivation, inlineHTML, inspectGoals, inspectProject, inspecting, inspection, leanOff, linkedPath, load, loadImage,
     markLiveChanges, namespaceScopes, openNotebook, openSource, projectCheckHTML, projectResolutionHTML,
     proofGraphHTML, proofProgressHTML, proofSections, readingFolds, recorded, reduced, renderDiagramDialog, renderDoc, renderInspector,
@@ -440,6 +440,34 @@
     void load();
   }
 
+  let renderedInspectionHTML;
+  function renderProjectDetails() {
+    const dialog = $('project-details-dialog');
+    if (!dialog.open) return;
+    if ($('inspect-project').hidden) { dialog.close(); return; }
+    const inspected = inspection();
+    const running = inspecting();
+    const dependencyList = projectResolutionHTML(inspected?.resolution);
+    const toolchain = UI.data.preview.project.toolchain;
+    const error = UI.inspectionError?.sha256 === UI.data.sha256 ? UI.inspectionError.message : '';
+    const problem = error ? `<p>${esc(error)}</p>` : '';
+    const html = running ? '<p>Inspecting the saved Lake project…</p>' + problem
+      : error ? problem
+      : inspected?.status === 'resolved'
+        ? `<div class="inspection-summary"><strong>Project setup ready</strong>${toolchain ? `<span>Toolchain <code>${esc(toolchain)}</code></span>` : ''}
+          ${inspected.resolution?.kind === 'prepared_local' && !dependencyList ? '<span>No local dependencies listed</span>' : ''}
+          <p>To verify the proofs, run <strong>Check</strong>.</p></div>${dependencyList}`
+        : `<p>${esc(inspected?.message || 'Project details are unavailable for this version of the notebook.')}</p>`;
+    if (html !== renderedInspectionHTML) {
+      $('project-inspection').innerHTML = html;
+      renderedInspectionHTML = html;
+    }
+    const stop = $('project-details-stop');
+    const canStop = inspected?.status === 'running';
+    if (!canStop && document.activeElement === stop) $('project-details-close').focus({preventScroll: true});
+    stop.hidden = !canStop;
+  }
+
   let renderedCheckHTML;
   function renderChrome() {
     const d = UI.data, cs = claims();
@@ -479,8 +507,8 @@
     $('load-error').textContent = problem || '';
     // A linked notebook is checked in its own preview, never from this one.
     const lakeProject = project && d.preview.project?.kind === 'lake';
-    $('inspect-project').hidden = !lakeProject || linked;
-    $('inspect-project').disabled = checkBusy();
+    $('inspect-project').hidden = !lakeProject || linked || recorded() || leanOff();
+    $('inspect-project').disabled = checkBusy() && !inspecting();
     $('check-project').hidden = !project || linked;
     // One banner for a project Glitnir does not check; never on a static page.
     const unsupported = leanOff() || walkthroughUnchecked();
@@ -490,7 +518,6 @@
     // The message already names any lean-toolchain read error: shown verbatim.
     $('lean-unsupported-text').textContent = unsupported ? walkthroughMessage() || d.preview.lean?.message || '' : '';
     if (unsupported) $('check-project').hidden = true;
-    if (leanOff()) $('inspect-project').hidden = true;
     $('check-project').disabled = checkBusy();
     const check = d.preview?.check;
     const checkingNow = !linked && project && check?.status === 'running';
@@ -536,25 +563,7 @@
       $('shared-lean-announcement').textContent = holderText;
     }
     activity.hidden = !checkingNow && !showProof && !showHolder;
-    const inspected = inspection();
-    const inspectingNow = inspecting();
-    if (inspectingNow && !linked) UI.dismissedInspectionSha = null;
-    const showInspection = inspected && inspected.source_sha256 !== UI.dismissedInspectionSha;
-    $('inspect-project').textContent = inspectingNow ? 'Reading project setup…' : 'Project details';
-    const inspectionBanner = $('project-inspection');
-    inspectionBanner.hidden = !lakeProject || linked || (!showInspection && !inspectingNow);
-    const dependencies = projectResolutionHTML(inspected?.resolution);
-    const toolchain = d.preview?.project?.toolchain;
-    const setupSummary = inspected?.status === 'resolved'
-      ? `<div class="inspection-summary"><strong>Project setup ready</strong>${toolchain ? `<span>Toolchain <code>${esc(toolchain)}</code></span>` : ''}
-        ${inspected.resolution?.kind === 'prepared_local' && !dependencies ? '<span>No local dependencies listed</span>' : ''}
-        <p>To verify the proofs, run <strong>Check</strong>.</p></div>`
-      : `<span>Last inspection: ${esc(inspected?.message || '')}</span>`;
-    const restoreDismissFocus = document.activeElement?.dataset.act === 'inspect-dismiss';
-    inspectionBanner.innerHTML = inspectionBanner.hidden ? '' : inspectingNow
-      ? `Inspecting the saved project setup… <button type="button" class="secondary" data-act="inspect-cancel">${icon('x')}Stop</button>`
-      : `${setupSummary}<button type="button" class="result-dismiss" data-act="inspect-dismiss" aria-label="Dismiss project inspection result" title="Dismiss"><span aria-hidden="true">${icon('x')}</span></button>` + dependencies;
-    if (restoreDismissFocus) inspectionBanner.querySelector('[data-act="inspect-dismiss"]')?.focus({preventScroll: true});
+    renderProjectDetails();
     if (project) {
       // The check actions live in the banner, so it stays; it is amber only
       // when a result needs attention: out of date, withheld or unavailable,
@@ -574,7 +583,7 @@
       // Saved results shown as recorded: nothing here checks or compares them.
       $('banner').classList.toggle('recorded', recorded());
       $('banner').dataset.state = recorded() ? 'recorded' : '';
-      if (recorded()) { $('check-project').hidden = true; $('inspect-project').hidden = true; $('project-check').hidden = true; }
+      if (recorded()) { $('check-project').hidden = true; $('project-check').hidden = true; }
       const notice = linked ? `Read-only view of ${d.file} with its own saved results${d.preview.linked?.compared === false ? ', not compared with this project’s environment because it belongs to another Lake project' : ''}. Nothing is checked, run or drawn for it here; open it in its own preview to check it.` : unsupported ? '' : d.preview.notice;
       // A check through one claim is deliberate: said, not flagged.
       const scope = covered ? `The last check covered lines 1–${covered} only.` : '';
@@ -582,7 +591,7 @@
       const fallback = d.preview.notice?.match(/The file is shown as source.*$/)?.[0] || '';
       $('banner-text').textContent = [...attention, scope, linked || recorded() ? notice : fallback].filter(Boolean).join(' ');
       $('banner-text').hidden = !$('banner-text').textContent;
-      $('banner').hidden = !$('banner-text').textContent && $('check-project').hidden && $('inspect-project').hidden;
+      $('banner').hidden = !$('banner-text').textContent && $('check-project').hidden;
     } else { $('project-context').textContent = ''; $('banner-text').hidden = false; $('banner').classList.remove('quiet', 'recorded'); $('banner').dataset.state = ''; }
     $('export-html').disabled = linked || Boolean(UI.exporting);
     $('export-html').title = linked ? `Go back to ${UI.main?.file || 'the notebook'} to export it` : '';
@@ -1060,13 +1069,6 @@
       case 'evidence-run': if (leanOff()) break; runEvidence(Number(b.dataset.line), b.dataset.sha); break;
       case 'view-cancel': cancelView(b); break;
       case 'inspect-cancel': cancelInspection(); break;
-      case 'inspect-dismiss':
-        if (inspection() && !inspecting()) {
-          UI.dismissedInspectionSha = UI.data.sha256;
-          renderChrome();
-          $('inspect-project').focus({preventScroll: true});
-        }
-        break;
       case 'check-cancel': cancelCheck(); break;
       case 'check-dismiss':
         if (UI.data.preview?.check?.status === 'checked_snapshot') {
@@ -1206,7 +1208,17 @@
     render();
   });
   document.querySelectorAll('[data-mode]').forEach(b => { b.onclick = () => { if (b.dataset.mode === 'graph') openExplore(); else if (b.dataset.mode === 'doc' && UI.mode === 'source') showDocument(); else { UI.mode = b.dataset.mode; render(); } }; });
-  $('inspect-project').onclick = inspectProject;
+  const projectDetails = $('project-details-dialog');
+  $('inspect-project').onclick = () => {
+    if ($('inspect-project').hidden || projectDetails.open) return;
+    $('history').open = false;
+    $('notebook-view-options').open = false;
+    projectDetails.showModal();
+    renderProjectDetails();
+    void inspectProject();
+  };
+  $('project-details-close').onclick = () => projectDetails.close();
+  projectDetails.onclose = () => $('notebook-view-options').querySelector('summary').focus({preventScroll: true});
   $('check-project').onclick = () => checkProject();
   $('panel-hide').onclick = () => { UI.panel = false; render(); };
   $('panel-show').onclick = () => { UI.panel = true; render(); };
@@ -1219,6 +1231,7 @@
     if (!$('header-status').contains(e.target)) $('header-status').open = false;
   });
   document.addEventListener('keydown', e => {
+    if (projectDetails.open) return;
     if (e.key === 'Escape') {
       if (e.target.closest('#lean-jobs-drawer,#lean-jobs') && !$('lean-jobs-drawer').hidden) {
         toggleLeanJobs(false);

@@ -293,10 +293,6 @@
     await post('/api/view/cancel', {sha256: button.dataset.sha, line: Number(button.dataset.line)});
     render();
   }
-  async function cancelInspection() {
-    await post('/api/project/inspect/cancel', {});
-    await refresh();
-  }
   // Also stops a check still waiting for another Lean run.
   async function cancelCheck() {
     await post('/api/project/check/cancel', {});
@@ -707,7 +703,7 @@
     return parts.join('');
   }
 
-  Object.assign(workbench, {assetPath, cancelCheck, cancelInspection, cancelView, closeDiagram, decisionAction,
+  Object.assign(workbench, {assetPath, cancelCheck, cancelView, closeDiagram, decisionAction,
     decisionHTML, diagramAction, directiveNotes, evidenceHTML, forgetImages, images, inlineHTML, leanCellHTML,
     loadImage, markdown, needsDecider, needsProvider, projectCardsHTML, projectEvidence, renderDiagramDialog,
     restoreDiagramUI, runEvidence, saveDiagramUI, sourceDirectivesHTML, title, typesetMath, viewHTML, when});

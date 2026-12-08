@@ -295,17 +295,17 @@
     return inFlight;
   }
 
-  async function post(path, body) {
+  async function post(path, body, report = message => { UI.notice = message; }) {
     let response;
     try {
       response = await fetch(path, {method: 'POST', headers: {...API, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     } catch (error) {
-      UI.notice = 'The server did not answer.';
+      report('The server did not answer.');
       render();
       return null;
     }
     const answer = await response.json().catch(() => ({}));
-    UI.notice = response.ok ? '' : `Refused: ${answer.error || response.status}.`;
+    report(response.ok ? '' : `Refused: ${answer.error || response.status}.`);
     return response.ok ? answer : null;
   }
   // The server inspects in the background, as it checks, and reports the last
@@ -315,13 +315,23 @@
     return found && (found.status === 'running' || found.source_sha256 === UI.data.sha256) ? found : null;
   }
   const inspecting = () => Boolean(UI.inspecting || inspection()?.status === 'running');
+  function postInspection(path, body) {
+    const sha256 = UI.data.sha256;
+    return post(path, body, message => { UI.inspectionError = message ? {sha256, message} : null; });
+  }
+  async function cancelInspection() {
+    if (inspection()?.status !== 'running') return;
+    await postInspection('/api/project/inspect/cancel', {});
+    await refresh();
+  }
   async function inspectProject() {
     if (inspecting() || UI.data?.preview?.project?.kind !== 'lake' || linkedPath() || recorded() || leanOff()) return;
     UI.inspecting = true;
+    UI.inspectionError = null;
     const sha256 = UI.data.sha256;
     renderChrome();
     try {
-      await post('/api/project/inspect', {sha256});
+      await postInspection('/api/project/inspect', {sha256});
       await refresh();
     } finally {
       UI.inspecting = false;
@@ -698,7 +708,7 @@
   const LEAN_TOKENS = /(\/-[\s\S]*?-\/|--[^\n]*)|\b(noncomputable|def|theorem|lemma|example|axiom|abbrev|instance|structure|inductive|where|namespace|end|import|open|by|fun|have|show|calc|let|variable|section)\b/g;
   const leanHTML = t => esc(t).replace(LEAN_TOKENS, (match, comment, keyword) => comment ? `<span class="cm">${comment}</span>` : `<span class="kw">${keyword}</span>`);
 
-  Object.assign(workbench, {$, API, DECLARATION, HOST, LABEL, UI, breakableName, checkBusy, checkProject,
+  Object.assign(workbench, {$, API, DECLARATION, HOST, LABEL, UI, breakableName, cancelInspection, checkBusy, checkProject,
     checkThroughHTML, checkedStatementHTML, checking, claim, claimLabel, claimReading, claims, currencyNoted,
     currencyPillHTML, currencyText, esc, fetch, helpHTML, icon, inspectProject, inspecting, inspection, leanHTML,
     leanOff, leanVersion, linkedPath, load, markLiveChanges, nonClaimsHTML, openNotebook, post,

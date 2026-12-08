@@ -33,6 +33,7 @@
               <section id="notebook-activity"></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" hidden aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -111,8 +112,7 @@
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner" id="banner" hidden><svg class="ic"><use href="#i-branch"/></svg><span id="banner-text"></span><button type="button" id="check-project" hidden title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" hidden title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden></div>
+        <div class="banner" id="banner" hidden><svg class="ic"><use href="#i-branch"/></svg><span id="banner-text"></span><button type="button" id="check-project" hidden title="Check the whole Lean notebook">Check</button></div>
         <section id="project-check" aria-label="Last checked snapshot" hidden></section>
         <div class="banner error" id="load-error" hidden></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden></div>
@@ -142,6 +142,15 @@
     <div class="keys-foot" id="keys-foot"><button type="button" class="secondary" id="keys-close">Close</button></div>
   </div>
 </div>
+
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden>Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus>Close</button>
+  </div>
+</dialog>
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>

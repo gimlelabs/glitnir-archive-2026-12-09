@@ -21,6 +21,7 @@
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -103,8 +104,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"><button type="button" data-act="goto" data-id="Demo.k_pos" aria-current="true"><span class="dot" data-tone="green"></span> k_pos</button><button type="button" data-act="goto" data-id="Demo.floor" aria-current="false"><span class="dot" data-tone="amber"></span> floor</button></div>
         </details>
-        <div class="banner" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">1 saved result is out of date.</span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">1 saved result is out of date.</span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" data-max-depth="1"><span>Show through</span><button type="button" class="secondary" data-reading-depth="1" aria-controls="doc" aria-pressed="true">Level 1 · Overview</button><button type="button" class="secondary" data-reading-depth="all" aria-controls="doc" aria-pressed="false">All levels</button><span class="small muted" id="reading-depth-state"></span></div>
@@ -186,6 +186,15 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -224,6 +233,7 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -306,8 +316,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"><button type="button" data-act="goto" data-id="Demo.k_pos" aria-current="true"><span class="dot" data-tone="green"></span> k_pos</button><button type="button" data-act="goto" data-id="Demo.floor" aria-current="false"><span class="dot" data-tone="amber"></span> floor</button></div>
         </details>
-        <div class="banner" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">1 saved result is out of date.</span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">1 saved result is out of date.</span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" data-max-depth="1" hidden=""><span>Show through</span><button type="button" class="secondary" data-reading-depth="1" aria-controls="doc" aria-pressed="true">Level 1 · Overview</button><button type="button" class="secondary" data-reading-depth="all" aria-controls="doc" aria-pressed="false">All levels</button><span class="small muted" id="reading-depth-state"></span></div>
@@ -389,6 +398,15 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -427,6 +445,7 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -509,8 +528,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"><button type="button" data-act="goto" data-id="Demo.k_pos" aria-current="true"><span class="dot" data-tone="green"></span> k_pos</button><button type="button" data-act="goto" data-id="Demo.floor" aria-current="false"><span class="dot" data-tone="amber"></span> floor</button></div>
         </details>
-        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" data-max-depth="1"><span>Show through</span><button type="button" class="secondary" data-reading-depth="1" aria-controls="doc" aria-pressed="true">Level 1 · Overview</button><button type="button" class="secondary" data-reading-depth="all" aria-controls="doc" aria-pressed="false">All levels</button><span class="small muted" id="reading-depth-state"></span></div>
@@ -592,6 +610,15 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -630,6 +657,7 @@ theorem floor (x : ℝ) : 0 ≤ x ^ 2 := by
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -712,8 +740,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden=""></div>
@@ -752,6 +779,15 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -790,6 +826,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -872,8 +909,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden=""></div>
@@ -914,6 +950,15 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -952,6 +997,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" hidden="" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -1033,8 +1079,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner" id="banner" hidden="" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">0 result no longer matches the file: .</span><button type="button" id="check-project" hidden="" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" hidden="" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner" id="banner" hidden="" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text">0 result no longer matches the file: .</span><button type="button" id="check-project" hidden="" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden=""></div>
@@ -1064,6 +1109,15 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
     <div class="keys-foot" id="keys-foot"><button type="button" class="secondary" id="keys-close">Close</button></div>
   </div>
 </div>
+
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
@@ -1103,6 +1157,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -1185,8 +1240,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: bbbbbbbb<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"><button type="button" data-act="goto" data-id="t" aria-current="true"><span class="dot" data-tone="green"></span> t</button></div>
         </details>
-        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden=""></div>
@@ -1240,6 +1294,15 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: bbbbbbbb<
   </div>
 </div>
 
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
+
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
   <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="8" r="2.5"></circle><path d="M6 8.5v7M18 10.5c0 4-6 3-11.2 6"></path></symbol>
@@ -1278,6 +1341,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: bbbbbbbb<
               <section id="notebook-activity"><h3>Notebook activity</h3><div class="small muted">Saved activity from the notebook's metadata file. These records summarize changes; they do not contain restorable source versions. Saves in VS Code are not added to this log.</div><p class="small muted">No recorded notebook activity.</p></section>
             </div>
           </details>
+          <button type="button" id="inspect-project" aria-haspopup="dialog" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button>
           <button type="button" id="export-html" title="">Export HTML</button>
           <div class="notebook-preferences">
             <div class="menu-label">Notebook</div>
@@ -1360,8 +1424,7 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
-        <div class="banner info" id="project-inspection" role="status" hidden=""></div>
+        <div class="banner quiet" id="banner" data-state=""><svg class="ic"><use href="#i-branch"></use></svg><span id="banner-text" hidden=""></span><button type="button" id="check-project" title="Check the whole Lean notebook">Check</button></div>
         
         <section id="project-check" aria-label="Last checked snapshot" hidden=""></section><div class="banner error" id="load-error" hidden=""></div>
         <div id="reading-depth" class="reading-depth" role="group" aria-label="Reading depth" hidden=""></div>
@@ -1399,6 +1462,15 @@ SHA-256 of the displayed saved source (not a Git commit)">Source hash: aaaaaaaa<
     <div class="keys-foot" id="keys-foot"><button type="button" class="secondary" id="keys-close">Close</button></div>
   </div>
 </div>
+
+<dialog id="project-details-dialog" aria-labelledby="project-details-title">
+  <h2 id="project-details-title">Project details</h2>
+  <div id="project-inspection" aria-live="polite"></div>
+  <div class="project-details-actions">
+    <button type="button" class="secondary" id="project-details-stop" data-act="inspect-cancel" hidden="">Stop inspection</button>
+    <button type="button" class="secondary" id="project-details-close" autofocus="">Close</button>
+  </div>
+</dialog>
 
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></symbol>
