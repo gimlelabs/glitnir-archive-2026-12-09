@@ -133,11 +133,19 @@ test('accepting never saves a notebook that changed besides the inserted block',
   }
 });
 
-test('only the accept path edits documents', () => {
+test('only Accept edits documents and only Accept or Check saves them', () => {
   const sources = path.resolve(__dirname, '../src');
   for (const name of readdirSync(sources)) {
     const text = readFileSync(path.join(sources, name), 'utf8');
-    if (name !== 'accept-decision.ts') assert.doesNotMatch(text, /applyEdit|WorkspaceEdit|\.save\(|TextEditorEdit|\.edit\(/, name);
+    if (name === 'accept-decision.ts') continue;
+    assert.doesNotMatch(text, /applyEdit|WorkspaceEdit|TextEditorEdit|\.edit\(/, name);
+    if (name === 'extension.ts') {
+      const start = text.indexOf("message.type === 'prepareCheck'");
+      const end = text.indexOf("message.type !== 'request'", start);
+      assert.ok(start >= 0 && end > start);
+      assert.match(text.slice(start, end), /await document\.save\(\)/);
+      assert.doesNotMatch(text.slice(0, start) + text.slice(end), /\.save\(/, name);
+    } else assert.doesNotMatch(text, /\.save\(/, name);
   }
 });
 

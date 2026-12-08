@@ -56,6 +56,7 @@
         <div class="status-details">
           <p id="connection-detail">Connecting to the local notebook server…</p>
           <p id="file-state"></p>
+          <p id="freshness-detail" hidden></p>
           <p id="project-context"></p>
           <div id="lean-unsupported" data-tone="amber" hidden><p id="lean-unsupported-text"></p></div>
           <p id="preview-footer">Statuses describe saved files checked by sandboxed Lean.</p>
@@ -110,7 +111,7 @@
           </div>
           <div class="chips-row" id="chips-row" aria-label="Claims"></div>
         </details>
-        <div class="banner" id="banner" hidden><svg class="ic"><use href="#i-branch"/></svg><span id="banner-text"></span><button type="button" id="check-project" hidden title="Check the saved Lean file from start to end">Check saved file</button><button type="button" id="inspect-project" hidden title="Show the Lean toolchain and local dependencies for this file">Show project setup</button></div>
+        <div class="banner" id="banner" hidden><svg class="ic"><use href="#i-branch"/></svg><span id="banner-text"></span><button type="button" id="check-project" hidden title="Check the whole Lean notebook">Check</button><button type="button" id="inspect-project" hidden title="Show the Lake project’s Lean toolchain and local dependencies">Project details</button></div>
         <div class="banner info" id="project-inspection" role="status" hidden></div>
         <section id="project-check" aria-label="Last checked snapshot" hidden></section>
         <div class="banner error" id="load-error" hidden></div>

@@ -41,5 +41,5 @@ provider, then Glitnir checks the proposed block with the project's Lean kernel.
 Only a checked candidate can be **Accepted** into the saved source. A failed or
 unknown proposal proves nothing. The provider's documentation defines its goal
 syntax and required imports. After acceptance, run the project's Lean validation
-and **Check saved file**. Leave existing directives and saved results untouched
+and **Check**. Leave existing directives and saved results untouched
 unless the user asks for a change.

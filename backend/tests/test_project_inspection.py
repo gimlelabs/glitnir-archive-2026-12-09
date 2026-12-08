@@ -219,7 +219,7 @@ def test_live_standard_and_custom_module_setup(prepared_lean_project):
     assert "Example.Helper" in result["setup"]["importArts"]
     assert result["setup"]["options"]["autoImplicit"] is False
     assert result["source_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
-    assert "Check saved file" in result["message"]
+    assert "Check" in result["message"]
     assert {
         p: p.read_bytes() for p in prepared_lean_project.rglob("*") if p.is_file()
     } == before

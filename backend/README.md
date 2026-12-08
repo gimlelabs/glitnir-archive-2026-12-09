@@ -30,7 +30,7 @@ python -m glitnir.notebook check FILE.lean
 It prints one JSON result and exits 0 when every theorem is kernel checked, 1 when
 some contain `sorry` or extra assumptions or when a failing command withheld the
 claims after it, and 2 when checking is unavailable.
-The editor's **Check saved file** additionally saves results to
+The editor's **Check** additionally saves results to
 `<Notebook>.glitnir.json`.
 
 Remote compute and checked-source handoffs belong to optional execution

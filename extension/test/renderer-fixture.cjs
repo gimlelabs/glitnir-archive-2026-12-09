@@ -15,7 +15,7 @@ function rendererScripts(media, {katex = false, bridge = false, extensions = []}
   return scripts;
 }
 
-async function renderSnapshot(snapshot, {katex = false, onPoll, onMessage, onView, onProof, onGit, onNotebook, onLinked, onResearch, onAsset, onLeanJobs, onWindow, browser = false, extensions = []} = {}) {
+async function renderSnapshot(snapshot, {katex = false, onPoll, onMessage, onView, onProof, onGit, onNotebook, onLinked, onResearch, onAsset, onLeanJobs, onPrepareCheck, onWindow, browser = false, extensions = []} = {}) {
   const media = path.resolve(__dirname, '../../dist/media');
   const html = readFileSync(path.join(media, 'index.html'), 'utf8').replace('<body>', '<body><div id="editor-state"></div><button id="open-source"></button><button id="next-unresolved" hidden></button>');
   const dom = new JSDOM(html, {runScripts: 'outside-only', url: 'https://preview.invalid/'});
@@ -43,6 +43,14 @@ async function renderSnapshot(snapshot, {katex = false, onPoll, onMessage, onVie
       queueMicrotask(() => window.dispatchEvent(new window.MessageEvent('message', {data: {
         type: 'response', id: message.id, status: 200, json: onLeanJobs?.() ?? {jobs: [], incomplete: false},
       }})));
+      return;
+    }
+    if (message.type === 'prepareCheck') {
+      queueMicrotask(() => {
+        const reply = onPrepareCheck?.() ?? {status: 200, json: {sha256: null}};
+        if (reply.status === 200) window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'editorState', dirty: false}}));
+        window.dispatchEvent(new window.MessageEvent('message', {data: {type: 'response', id: message.id, ...reply}}));
+      });
       return;
     }
     if (message.type !== 'request') return;

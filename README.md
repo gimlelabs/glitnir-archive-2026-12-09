@@ -29,7 +29,7 @@ newer. To check a notebook, use Lean 4.36.0.
 
 Right-click a `.lean` file and choose **Open in Glitnir**.
 
-- **Check saved file** runs Lean and records each claim's verdict. Freshness
+- **Check** runs Lean and records each claim's verdict. Freshness
   tells you separately whether the saved result still applies.
 - **Show proof steps** opens the recorded tactic steps and goals for a claim.
 - **Explore** follows claim relationships or a notebook's authored walkthrough.

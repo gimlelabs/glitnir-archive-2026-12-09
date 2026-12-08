@@ -55,6 +55,11 @@
     $('conn').dataset.state = UI.connected ? 'up' : 'down';
     $('conn-text').textContent = UI.connected ? 'Connected' : 'Reconnecting…';
     $('connection-detail').textContent = UI.connected ? 'Connected to the local notebook server' : 'Server not reachable · retrying';
+    const liveStatus = $('live-status');
+    const inDetails = liveStatus.hasAttribute('data-freshness') && !$('run-activity').hidden;
+    liveStatus.hidden = !liveStatus.textContent || inDetails;
+    $('freshness-detail').hidden = !inDetails;
+    $('freshness-detail').textContent = inDetails ? liveStatus.textContent : '';
     $('status-summary').setAttribute('aria-label', `Notebook status: ${[$('conn-text').textContent, $('proof-availability').hidden ? '' : $('proof-availability').textContent, $('subline').textContent, $('live-status').textContent].filter(Boolean).join(' · ')}. Show details`);
     $('status-summary').title = [
       $('connection-detail').textContent,
@@ -473,7 +478,8 @@
     $('load-error').hidden = !problem;
     $('load-error').textContent = problem || '';
     // A linked notebook is checked in its own preview, never from this one.
-    $('inspect-project').hidden = !project || linked;
+    const lakeProject = project && d.preview.project?.kind === 'lake';
+    $('inspect-project').hidden = !lakeProject || linked;
     $('inspect-project').disabled = checkBusy();
     $('check-project').hidden = !project || linked;
     // One banner for a project Glitnir does not check; never on a static page.
@@ -534,20 +540,20 @@
     const inspectingNow = inspecting();
     if (inspectingNow && !linked) UI.dismissedInspectionSha = null;
     const showInspection = inspected && inspected.source_sha256 !== UI.dismissedInspectionSha;
-    $('inspect-project').textContent = inspectingNow ? 'Reading project setup…' : 'Show project setup';
+    $('inspect-project').textContent = inspectingNow ? 'Reading project setup…' : 'Project details';
     const inspectionBanner = $('project-inspection');
-    inspectionBanner.hidden = !project || linked || (!showInspection && !inspectingNow);
+    inspectionBanner.hidden = !lakeProject || linked || (!showInspection && !inspectingNow);
     const dependencies = projectResolutionHTML(inspected?.resolution);
     const toolchain = d.preview?.project?.toolchain;
     const setupSummary = inspected?.status === 'resolved'
       ? `<div class="inspection-summary"><strong>Project setup ready</strong>${toolchain ? `<span>Toolchain <code>${esc(toolchain)}</code></span>` : ''}
         ${inspected.resolution?.kind === 'prepared_local' && !dependencies ? '<span>No local dependencies listed</span>' : ''}
-        <p>To verify the proofs, run <strong>Check saved file</strong>.</p></div>`
+        <p>To verify the proofs, run <strong>Check</strong>.</p></div>`
       : `<span>Last inspection: ${esc(inspected?.message || '')}</span>`;
     const restoreDismissFocus = document.activeElement?.dataset.act === 'inspect-dismiss';
     inspectionBanner.innerHTML = inspectionBanner.hidden ? '' : inspectingNow
       ? `Inspecting the saved project setup… <button type="button" class="secondary" data-act="inspect-cancel">${icon('x')}Stop</button>`
-      : `${setupSummary}<button type="button" class="result-dismiss" data-act="inspect-dismiss" aria-label="Dismiss project inspection result" title="Dismiss">${icon('x')}</button>` + dependencies;
+      : `${setupSummary}<button type="button" class="result-dismiss" data-act="inspect-dismiss" aria-label="Dismiss project inspection result" title="Dismiss"><span aria-hidden="true">${icon('x')}</span></button>` + dependencies;
     if (restoreDismissFocus) inspectionBanner.querySelector('[data-act="inspect-dismiss"]')?.focus({preventScroll: true});
     if (project) {
       // The check actions live in the banner, so it stays; it is amber only
@@ -1256,7 +1262,7 @@
       s: () => { if (UI.mode === 'source') showDocument(); else { UI.mode = 'source'; render(); } },
       g: openExplore,
       i: () => { if (UI.mode === 'doc') { UI.panel = !UI.panel; render(); } },
-      // Check through the selected claim; Check saved file checks all of it.
+      // Check through the selected claim; Check checks all of it.
       r: () => { const c = claim(UI.selected); if (c?.project && !linkedPath()) checkProject(c.project.end_line); },
     };
     if (map[e.key]) { e.preventDefault(); map[e.key](); }

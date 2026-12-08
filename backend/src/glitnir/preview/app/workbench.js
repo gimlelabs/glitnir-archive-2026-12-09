@@ -116,15 +116,16 @@
   // runs no Lean (the server refuses every such request with the same words).
   // Saved results shown as recorded run nothing and say nothing about it.
   const leanOff = () => UI.data?.preview?.lean?.supported === false && !recorded();
+  const freshnessProgress = 'Checking freshness… · saved results are unverified';
   const upToDate = () => linkedPath() && mainChanged ? `${UI.main?.file || 'The notebook'} changed on disk · go back to read the saved edits`
-    : UI.data?.preview?.freshness?.status === 'checking' ? 'Checking freshness… · saved results are unverified'
+    : UI.data?.preview?.freshness?.status === 'checking' ? freshnessProgress
     : UI.data?.preview?.freshness?.status === 'unavailable' ? UI.data.preview.freshness.message : '';
   let readableSnapshot, heldRendering = false, highlightTimer;
   let highlighted = new Set(), highlightUntil = 0;
 
   function liveMessage(text) {
     if ($('live-status').textContent !== text) $('live-status').textContent = text;
-    $('live-status').hidden = !text;
+    $('live-status').toggleAttribute('data-freshness', text === freshnessProgress);
     renderConnection();
   }
   function scheduleLoad(delay) {
@@ -315,7 +316,7 @@
   }
   const inspecting = () => Boolean(UI.inspecting || inspection()?.status === 'running');
   async function inspectProject() {
-    if (inspecting() || UI.data?.preview?.mode !== 'project' || linkedPath() || recorded() || leanOff()) return;
+    if (inspecting() || UI.data?.preview?.project?.kind !== 'lake' || linkedPath() || recorded() || leanOff()) return;
     UI.inspecting = true;
     const sha256 = UI.data.sha256;
     renderChrome();
@@ -337,9 +338,20 @@
     // A line with nothing after it asks for the whole file.
     const lastLine = Math.max(0, ...UI.data.cells.map(cell => cell.end));
     if (Number.isSafeInteger(throughLine) && throughLine > 0 && throughLine < lastLine) body.through_line = throughLine;
-    UI.checkTiming = {sha: UI.data.sha256, through: body.through_line ?? null, started: Date.now()};
-    try { await post('/api/project/check', body); await refresh(); }
-    catch (error) { UI.checkTiming = null; throw error; }
+    try {
+      // Only a whole-notebook Check may save. A line range belongs to the displayed snapshot.
+      if (throughLine === null && HOST?.prepareCheck) {
+        const savedDigest = await HOST.prepareCheck();
+        if (linkedPath() || recorded()) return;
+        if (savedDigest) body.sha256 = savedDigest;
+      }
+      UI.checkTiming = {sha: body.sha256, through: body.through_line ?? null, started: Date.now()};
+      if (!await post('/api/project/check', body)) UI.checkTiming = null;
+      await refresh();
+    } catch (error) {
+      UI.checkTiming = null;
+      UI.notice = error.message || String(error);
+    }
     finally { UI.checkRequested = false; render(); }
   }
   const checkBusy = () => Boolean(inspecting() || UI.checkRequested || UI.data?.preview?.check?.status === 'running' || UI.goals?.starting || UI.goals?.trace?.status === 'running');

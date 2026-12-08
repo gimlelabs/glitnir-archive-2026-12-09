@@ -1,4 +1,4 @@
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {lstat, realpath} from 'node:fs/promises';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -32,7 +32,7 @@ interface Preview {
 
 const LEAN_JOB_ID = /^[0-9a-f]{32}$/;
 const LEAN_JOB_LABELS: ReadonlyMap<string, string> = new Map([
-  ['check', 'Check saved file'], ['proof', 'Record proof goals'],
+  ['check', 'Check notebook'], ['proof', 'Record proof goals'],
   ['view', 'Draw notebook view'], ['evidence', 'Run evidence'],
   ['decision', 'Prepare proposed proof'], ['candidate', 'Check proposed proof'],
 ]);
@@ -408,6 +408,33 @@ export function activate(context: vscode.ExtensionContext) {
           if (!link || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(link.module)) throw new Error('This notebook is no longer available.');
           await openPreview(vscode.Uri.file(path.join(path.dirname(uri.fsPath), `${link.module}.lean`)));
         } catch (error) { void vscode.window.showErrorMessage(String(error)); }
+        return;
+      }
+      if (message.type === 'prepareCheck' && Number.isSafeInteger(message.id)) {
+        const reply = (status: number, json: object) => panel.webview.postMessage({type: 'response', id: message.id, status, json});
+        try {
+          if (!vscode.workspace.isTrusted) throw new Error('The workspace is no longer trusted.');
+          const unsaved = vscode.workspace.textDocuments.filter(d => d.isDirty && d.uri.path.endsWith('.lean'));
+          const document = unsaved.find(d => d.uri.scheme === 'file' && d.uri.fsPath === uri.fsPath);
+          if (unsaved.some(d => d !== document)) throw new Error('Save or revert other unsaved Lean files before checking.');
+          if (!document) { await reply(200, {sha256: null}); return; }
+          if (!await document.save() || document.isDirty) throw new Error('Glitnir could not save the notebook. Check the editor and try again.');
+          if (previews.get(key) !== preview || !vscode.workspace.isTrusted) throw new Error('The notebook preview changed. Open it again before checking.');
+          const savedText = document.getText().replace(/\r\n/g, '\n');
+          const savedVersion = document.version;
+          const snapshot = await backend.request('/api/notebook');
+          const sha256 = snapshot.json?.sha256;
+          if (snapshot.status !== 200 || snapshot.json?.error || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) {
+            throw new Error('Glitnir could not read the notebook after saving.');
+          }
+          // VS Code can omit a UTF-8 BOM from getText(); the backend includes it.
+          const matchesSave = [savedText, '\uFEFF' + savedText].some(text => createHash('sha256').update(text).digest('hex') === sha256);
+          if (!matchesSave || document.version !== savedVersion || dirty()) throw new Error('Lean files changed while saving. Try Check again.');
+          updateState();
+          await reply(200, {sha256});
+        } catch (error) {
+          await reply(409, {error: error instanceof Error ? error.message : String(error)});
+        }
         return;
       }
       if (message.type !== 'request' || !Number.isSafeInteger(message.id) || typeof message.path !== 'string') return;
