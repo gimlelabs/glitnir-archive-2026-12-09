@@ -111,7 +111,12 @@ h1{font:600 30px/1.25 var(--sans);margin:0 0 6px;letter-spacing:-.5px;text-wrap:
 .proof-graph-layout>.proof-graph-canvas{grid-column:1;grid-row:1;max-height:72vh}
 .proof-graph-layout>.proof-graph-detail{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:72vh;overflow:auto}
 .proof-edge.related{stroke:var(--blue);stroke-width:2.5}
-.proof-graph-detail button.graph-relation{display:inline;padding:0;margin:0;color:var(--blue);text-decoration:underline;font:inherit;text-align:left}
+.proof-graph-detail .graph-relation{
+  display:inline-block;max-width:100%;margin:0 4px 4px 0;padding:3px 8px;
+  color:var(--blue);background:var(--blue-soft);border-color:var(--border);
+  font:500 11.5px/1.35 var(--mono);text-align:left;overflow-wrap:anywhere
+}
+.proof-graph-detail .graph-relation:hover,.proof-graph-detail .graph-relation:focus-visible{border-color:var(--blue)}
 .proof-map{height:auto;display:block;transition:width .12s ease}
 .proof-graph-canvas[data-scope=focused]>.proof-map{margin-inline:auto}
 .proof-graph-canvas[data-fit=true]>.proof-map{height:100%;max-width:100%}
